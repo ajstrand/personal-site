@@ -1,7 +1,8 @@
 import fse from "fs-extra";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { consola } from "consola";
+import { intro, outro } from "@clack/prompts"
+import { log } from "@clack/prompts";
 
 
 const dir = dirname(fileURLToPath(import.meta.url));
@@ -41,7 +42,9 @@ const doWork = async (url) => {
   //   ? localFilePath.replace(/index$/, "")
   //   : `/${localFilePath}/`;
 
-  const urlPath = localFilePath.includes("index") ? "/" : `/${localFilePath}/`;
+  const urlPath = localFilePath.endsWith("/index")
+    ? localFilePath.replace(/index$/, "")
+    : `${localFilePath}/`;
 
   const page = render(urlPath);
   const { html } = page;
@@ -52,22 +55,25 @@ const doWork = async (url) => {
 
   const fullFilePath = `dist/static${localFilePath}.html`;
   fse.outputFileSync(resolve(dir, fullFilePath), fullPage);
-  consola.info("🖨   Prerendered", fullFilePath);
+  log.info("🖨   Prerendered", fullFilePath);
 };
 
 async function prerender() {
+  intro("Starting prerendering...");
   try {
     //let allFiles = fse.readdirSync(toAbsolute("src/pages")).map((file) => file);
     const pages = ["src/pages/index.mdx", "src/pages/404.jsx"];
     await Promise.all(
       pages.map(async (page) => {
+        log.info(`Processing page: ${page}`);
         await doWork(page);
 
       })
     )
-    consola.success("Your static site is ready to deploy from dist/static");
+    outro("Prerendering complete.");
   } catch (e) {
-    consola.error(e)
+    log.error(`Error: ${e.toString()}`);
+    process.exitCode = 1;
   }
 }
 

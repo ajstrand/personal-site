@@ -29,14 +29,13 @@ export function render(url) {
 	}
 	const pageObject = pages[url];
 	console.log("Rendering URL:", url);
-	console.log("Page object for URL:", pageObject);
 	if (url === "/favicon.ico") {
 		console.log("Favicon requested, ignoring request");
 		return { html: "" };
 	}
 	if (!pageObject) {
 		console.warn("No page object found for URL:", url);
-		return { html: renderToString(<ServerErrorFallback error={{ error: "Page not found", url }} />) };
+		throw new Error(`No page object found for URL: ${url}`);
 	}
 	const { Component, meta } = getComponentAndMeta(pageObject);
 
